@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import os, serial, sys, time
 PORT = os.environ.get('X9_TTY', '/dev/ttyUSB0')
-s = serial.Serial('PORT', 115200, timeout=0.2)
+s = serial.Serial(PORT, 115200, timeout=0.2)
 s.setDTR(False); s.setRTS(False)
 time.sleep(3.0)                 # survive the open-time ESP32 reset
 s.reset_input_buffer()

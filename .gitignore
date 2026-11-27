@@ -1,0 +1,4 @@
+# PlatformIO build output for esp32/x9-uart (and the ESP32 console log dirs)
+.pio/
+cdp-session/
+__pycache__/

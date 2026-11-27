@@ -4,7 +4,6 @@ Run in foreground; prints status with timestamps so the human never guesses."""
 import os, serial, time, sys, re
 PORT = os.environ.get('X9_TTY', '/dev/ttyUSB0')
 
-PORT='PORT'
 LOG=os.environ.get('X9_LOG','orchestrator.log')
 log=open(LOG,'ab')
 
@@ -12,7 +11,6 @@ def ts(): return time.strftime('%H:%M:%S')
 def say(msg):
     line=f'[{ts()}] {msg}'
     print(line, flush=True); log.write((line+'\n').encode()); log.flush()
-
 s=serial.Serial(PORT,115200,timeout=0.1)
 s.setDTR(False); s.setRTS(False)
 say('PORT OPEN — settle 3s across ESP32 reset')

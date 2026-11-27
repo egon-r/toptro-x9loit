@@ -1,7 +1,7 @@
 import os, serial, time, sys
 PORT = os.environ.get('X9_TTY', '/dev/ttyUSB0')
 LOG = os.environ.get('X9_LOG', 'serial.log')
-s=serial.Serial('PORT',115200,timeout=0.2)
+s=serial.Serial(PORT,115200,timeout=0.2)
 s.setDTR(False); s.setRTS(False)
 log=open(LOG,'ab')
 time.sleep(3); s.reset_input_buffer()
