@@ -1,6 +1,7 @@
 # From stick code-execution to permanent root (TOPTRO X9)
 
-The repo's front door (GitHub Pages page → factory RPC → `executeShell`)
+The repo's front door ([GitHub Pages page](http://egon-r.github.io/toptro-x9loit/)
+→ factory RPC → `executeShell`)
 gives you a shell as `factoryservice` (uid 3032). This guide is the rest of
 the road: **stock firmware, verified boot intact, root SSH that survives
 every reboot** — using the vendor's own boot console. Total hardware cost:

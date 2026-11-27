@@ -42,9 +42,10 @@ you never open the case.</p>
 
 <h2>Troubleshooting</h2>
 <p id="mixed" class="warn" hidden>WebSocket to 127.0.0.1 was refused by the browser
-(mixed-content). Serve this page over plain HTTP instead: run
-<code>python3 tools/x9-cdp-shell.py</code> on any LAN machine and open
-<code>http://&lt;that-host&gt;:8089/</code> here.</p>
+(mixed-content: this page was loaded over HTTPS). Serve this page over plain HTTP
+instead: in the repo's <code>docs/</code> directory run
+<code>python3 -m http.server 8090 --bind &lt;lan-ip&gt;</code> on any LAN machine and open
+<code>http://&lt;lan-ip&gt;:8090/</code> here.</p>
 
 <script>
 "use strict";

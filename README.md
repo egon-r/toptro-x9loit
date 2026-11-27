@@ -31,7 +31,7 @@ to the bootloader; see `docs/firmware-root.md`).
 
 | path | what it is |
 |---|---|
-| `docs/`  | GitHub Pages site (exploit page): open it in the projector's browser, it drives the factory RPC (stick `executeShell`, USB-path probing, status display) |
+| `docs/` | GitHub Pages site (exploit page): <http://egon-r.github.io/toptro-x9loit/> — open it in the projector's browser, it drives the factory RPC (stick `executeShell`, USB-path probing, status display) |
 | `exploit/` | USB stick layout + `MScript.sh` launcher template, static dropbear build recipe, and `root-payload/` (installer + boot hook) |
 | `tools/` | host helpers: page bridge, RPC client, mboot orchestrator/command/dump tools, serial logger |
 | `esp32/` | ESP32-S3 UART bridge firmware for the projector console |
@@ -65,12 +65,15 @@ serve time. This is a development harness, not a firmware emulator — see
    `cd exploit && ./build-dropbear.sh`
 2. Generate your own SSH keypair (`ssh-keygen`) — never use shared keys.
 3. Lay out a FAT32 USB stick per `exploit/README.md` with your public key.
-4. Start the bridge on a machine on the same LAN:
-   `python3 tools/x9-cdp-shell.py`
-5. On the projector, open the browser and visit the GitHub Pages URL (or your
-   bridge directly). The page triggers `executeShell` for your stick's
-   `MScript.sh`.
-6. Connect: `ssh -p 2222 factoryservice@<projector-ip>` with your key.
+4. On the projector, open the exploit page: <http://egon-r.github.io/toptro-x9loit/>
+   (GitHub Pages, this repo's `docs/`). Click **Execute stick launcher**; the page
+   triggers `executeShell` for your stick's `MScript.sh`.
+   The page talks `ws://127.0.0.1:7681`, so it only works over plain HTTP — an
+   `https://` load is mixed content and the browser blocks the socket (the page
+   then shows its warning). If GitHub redirects you to `https://`, serve the page
+   from a LAN machine instead: `python3 -m http.server 8090 --bind <lan-ip>` in
+   `docs/`, then open `http://<lan-ip>:8090/`.
+5. Connect: `ssh -p 2222 factoryservice@<projector-ip>` with your key.
 
 ## Legal & scope
 
