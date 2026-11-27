@@ -2,3 +2,6 @@
 .pio/
 cdp-session/
 __pycache__/
+shots/
+tools/out/
+.cache/
