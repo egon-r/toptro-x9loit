@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>X9 TV</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;
+  font-family:"Source Han Sans CN","SourceHanSansCN",sans-serif;user-select:none}
+#vid{position:fixed;left:0;top:0;width:1920px;height:1080px;background:#000;object-fit:contain}
+#shade{position:fixed;left:0;top:0;width:1920px;height:1080px;background:#000}
+#banner{position:fixed;left:60px;top:48px;padding:22px 34px;background:rgba(0,0,0,.82);transition:opacity .5s}
+#banner.hidden{opacity:0}
+#num{display:inline-block;font-size:96px;font-weight:700;line-height:1;vertical-align:middle;margin-right:26px;color:#4fc3f7}
+#name{display:inline-block;font-size:72px;line-height:1.15;vertical-align:middle}
+#status{font-size:40px;line-height:1.2;margin-top:14px;color:#ffcc80;max-width:1400px}
+#list{position:fixed;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.88);padding:90px 0 0 120px;box-sizing:border-box}
+#list h1{font-size:56px;font-weight:400;color:#90caf9;margin:0 0 30px}
+#list button{display:block;width:1300px;text-align:left;font:inherit;font-size:60px;line-height:1.3;color:#fff;
+  background:transparent;border:0;border-left:14px solid transparent;padding:6px 28px;margin:0 0 6px;outline:none}
+#list button .n{display:inline-block;width:120px;color:#4fc3f7}
+#list button:focus{background:#123;border-left-color:#4fc3f7}
+#list button.on .n:after{content:" ●";font-size:34px;vertical-align:middle}
+</style>
+</head>
+<body>
+<video id="vid" playsinline></video>
+<div id="shade"></div>
+<div id="banner"><span id="num">1</span><span id="name"></span><div id="status"></div></div>
+<div id="list" hidden><h1>チャンネル</h1><div id="rows"></div></div>
+<script src="vendor/hls.min.js"></script>
+<script src="vendor/x9.js"></script>
+<script>
+'use strict';
+var vid=document.getElementById('vid'),shade=document.getElementById('shade'),banner=document.getElementById('banner'),
+    numEl=document.getElementById('num'),nameEl=document.getElementById('name'),statusEl=document.getElementById('status'),
+    list=document.getElementById('list'),rows=document.getElementById('rows');
+var channels=[],current=0,hls=null,token=0,bannerTimer=0,listOpen=false;
+var BACK={8:1,27:1,461:1,10009:1};
+
+function setStatus(text){statusEl.textContent=text||'';banner.classList.toggle('hidden',!text&&!!current);}
+function showBanner(seconds){banner.classList.remove('hidden');clearTimeout(bannerTimer);
+  if(seconds){bannerTimer=setTimeout(function(){banner.classList.toggle('hidden',!statusEl.textContent);},seconds*1000);}}
+function post(url,body,onOk,onFail){var x=new XMLHttpRequest();x.open('POST',url,true);
+  x.onload=function(){var d={};try{d=JSON.parse(x.responseText);}catch(e){}
+    if(x.status===200){onOk(d);}else{onFail(d.error||('HTTP '+x.status));}};
+  x.onerror=function(){onFail('server unreachable');};x.send(JSON.stringify(body));}
+
+function stopPlayback(){token++;if(hls){hls.destroy();hls=null;}
+  try{vid.pause();vid.removeAttribute('src');vid.load();}catch(e){}}
+
+function tune(n){
+  if(!channels.length){return;}
+  n=((n-1+channels.length)%channels.length)+1;
+  var ch=channels[n-1],my=++token;
+  current=n;localStorage.setItem('x9tv.channel',String(n));
+  numEl.textContent=ch.n;nameEl.textContent=ch.name;setStatus('選局中…');showBanner(0);
+  stopPlayback();token=my;
+  shade.style.display='block';vid.style.display='none';
+  if(ch.url){play(ch.url,my);return;}
+  post('/api/player',{id:ch.id},function(d){
+    if(my!==token){return;}
+    play(d.url,my);
+  },function(msg){
+    if(my!==token){return;}
+    setStatus('受信できません: '+msg);showBanner(8);
+  });
+}
+
+function play(url,my){
+  if(!(window.Hls&&Hls.isSupported())){setStatus('このブラウザはHLS再生に対応していません');showBanner(0);return;}
+  hls=new Hls({enableWorker:false,lowLatencyMode:false,maxBufferLength:12,maxMaxBufferLength:24,liveSyncDurationCount:3});
+  hls.on(Hls.Events.ERROR,function(e,d){
+    if(my!==token||!d.fatal){return;}
+    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){hls.recoverMediaError();return;}
+    // Stream addresses expire after some hours, so a dropped stream re-tunes from scratch.
+    setStatus('ストリーム切断、再接続中…');showBanner(0);
+    var n=current;stopPlayback();
+    setTimeout(function(){if(my===token&&n===current){tune(n);}},3000);
+  });
+  hls.on(Hls.Events.MANIFEST_PARSED,function(){vid.play().catch(function(e){if(my===token){setStatus('自動再生できません: '+e.name);}});});
+  hls.loadSource(url);hls.attachMedia(vid);
+  vid.style.display='block';
+}
+
+vid.addEventListener('playing',function(){shade.style.display='none';setStatus('');showBanner(4);});
+vid.addEventListener('error',function(){if(current&&hls){setStatus('再生エラー、再接続中…');}});
+
+function renderList(){
+  rows.innerHTML='';
+  channels.forEach(function(ch){
+    var b=document.createElement('button');b.type='button';b.className=ch.n===current?'on':'';
+    b.innerHTML='<span class="n">'+ch.n+'</span>'+ch.name;b.setAttribute('data-n',ch.n);
+    b.onclick=function(){closeList();tune(ch.n);};rows.appendChild(b);
+  });
+}
+function openList(){if(listOpen){return;}listOpen=true;renderList();list.hidden=false;X9.input.attach(rows);
+  var sel=rows.querySelector('[data-n="'+current+'"]')||rows.firstChild;if(sel){sel.focus();}}
+function closeList(){if(!listOpen){return;}listOpen=false;list.hidden=true;X9.input.attach(list);}
+
+document.addEventListener('keydown',function(e){
+  var k=e.keyCode||e.which;
+  if(listOpen){if(BACK[k]){e.preventDefault();closeList();}return;}
+  if(k===39||k===38){e.preventDefault();tune(current+1);return;}   // right / up: next channel
+  if(k===37||k===40){e.preventDefault();tune(current-1);return;}   // left / down: previous channel
+  if(k===13||BACK[k]){e.preventDefault();openList();}
+});
+
+(function init(){
+  var x=new XMLHttpRequest();x.open('GET','/api/channels',true);
+  x.onload=function(){channels=JSON.parse(x.responseText)||[];
+    if(!channels.length){setStatus('チャンネルがありません');return;}
+    var saved=parseInt(localStorage.getItem('x9tv.channel'),10)||1;
+    tune(saved);};
+  x.onerror=function(){setStatus('サーバーに接続できません');showBanner(0);};
+  x.send();
+})();
+</script>
+</body>
+</html>

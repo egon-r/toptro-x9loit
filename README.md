@@ -32,8 +32,9 @@ to the bootloader; see `docs/firmware-root.md`).
 | path | what it is |
 |---|---|
 | `docs/` | GitHub Pages site (exploit page): <http://egon-r.github.io/toptro-x9loit/> — open it in the projector's browser, it drives the factory RPC (stick `executeShell`, USB-path probing, status display) |
+| `tv/` | **TV channels on the projector itself** — Go service + channel page for the stock browser; Japanese news live streams via YouTube, remote-driven, no other machine needed ([tv/README.md](tv/README.md)) |
 | `exploit/` | USB stick layout + `MScript.sh` launcher template, static dropbear build recipe, and `root-payload/` (installer + boot hook) |
-| `tools/` | host helpers: page bridge, RPC client, mboot orchestrator/command/dump tools, serial logger |
+| `tools/` | host helpers: page bridge, RPC client, mboot orchestrator/command/dump tools, serial logger, camera screenshot (`x9-shot.py`), TV service build/install |
 | `esp32/` | ESP32-S3 UART bridge firmware for the projector console |
 | `xt36694/` | **the weapon** — CVE-2020-36694 race trigger, UAF reclaim spray, arbitrary-increment aiming, device-faithful jail, surface probes, detector (research state; see its README) |
 | `docs/history/` | preserved research artifacts: the measured dead ends (MI flash-read, af_unix GC race, seccomp map) that shaped the working chain |
