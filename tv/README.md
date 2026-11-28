@@ -17,6 +17,7 @@ tools/build-x9tv.sh && tools/install-x9tv.sh     # build for ARMv7, install, sta
 | Left / Down | previous channel | move |
 | OK | open the channel list | tune |
 | Back | open the channel list | close |
+| Up / Down | in the list: move the highlight (Right/Left work too) | |
 | Home | stock home screen | |
 
 The channel banner fades after a few seconds. The last channel is restored on
@@ -38,9 +39,11 @@ disables it for development.
 `channels.json`, one entry per channel:
 
 ```json
-{ "name": "TBS NEWS DIG", "type": "youtube", "id": "Anr15FA9OCI" }
-{ "name": "Example",      "type": "hls",      "url": "https://example.com/live.m3u8" }
+{ "name": "TBS NEWS DIG", "lang": "JP", "type": "youtube", "id": "Anr15FA9OCI" }
+{ "name": "Example",      "lang": "EN", "type": "hls",      "url": "https://example.com/live.m3u8" }
 ```
+
+`lang` is shown next to the channel in the list.
 
 `youtube` entries are live streams (24-hour news channels keep the same video
 id for months; a stream that has ended shows YouTube's reason on screen).

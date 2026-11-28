@@ -39,11 +39,26 @@ var alive struct {
 	at time.Time
 }
 
-func aliveHandler(w http.ResponseWriter, _ *http.Request) {
+func aliveHandler(w http.ResponseWriter, r *http.Request) {
 	alive.Lock()
 	alive.at = time.Now()
 	alive.Unlock()
+	// ?k=<keyCode>: the last key the page saw, to tell "keys do not arrive"
+	// from "the page is stuck" when the remote seems dead.
+	if k := r.URL.Query().Get("k"); k != "" {
+		lastKey.Lock()
+		if k != lastKey.code {
+			lastKey.code = k
+			log.Printf("page: last key %s", k)
+		}
+		lastKey.Unlock()
+	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+var lastKey struct {
+	sync.Mutex
+	code string
 }
 
 func pageAlive() bool {

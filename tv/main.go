@@ -152,7 +152,31 @@ func player(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"url": url})
 }
 
+type channel struct {
+	N    int    `json:"n"`
+	Name string `json:"name"`
+	Lang string `json:"lang"`          // JP / EN: main language of the channel
+	ID   string `json:"id,omitempty"`  // youtube video id
+	URL  string `json:"url,omitempty"` // plain HLS channels
+}
+
+var channels []channel
+
+func loadChannels() {
+	raw, err := files.ReadFile("channels.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &channels); err != nil {
+		log.Fatalf("channels.json: %v", err)
+	}
+	for i := range channels {
+		channels[i].N = i + 1
+	}
+}
+
 func main() {
+	loadChannels()
 	addr := flag.String("addr", "127.0.0.1:8090", "listen address")
 	autostartFlag := flag.Bool("autostart", true, "launch the channel page at boot and on wake (see autostart.go)")
 	flag.Parse()
@@ -160,7 +184,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServer(http.FS(web)))
 	mux.HandleFunc("GET /api/channels", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, files, "channels.json")
+		writeJSON(w, http.StatusOK, channels)
 	})
 	mux.HandleFunc("POST /api/player", player)
 	if *autostartFlag {
