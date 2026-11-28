@@ -1,6 +1,11 @@
 [
-  { "name": "TBS NEWS DIG", "lang": "JP", "type": "youtube", "id": "Anr15FA9OCI" },
-  { "name": "日テレNEWS", "lang": "JP", "type": "youtube", "id": "t9kwjZBLI-A" },
-  { "name": "テレ朝NEWS24", "lang": "JP", "type": "youtube", "id": "coYw-eVU0Ks" },
-  { "name": "NHK WORLD-JAPAN", "lang": "EN", "type": "youtube", "id": "IimtbuqYIE8" }
+  { "name": "TBS NEWS DIG",       "lang": "JP", "type": "youtube", "id": "Anr15FA9OCI" },
+  { "name": "日テレNEWS",          "lang": "JP", "type": "youtube", "id": "t9kwjZBLI-A" },
+  { "name": "テレ朝NEWS24",       "lang": "JP", "type": "youtube", "id": "coYw-eVU0Ks" },
+  { "name": "NHK WORLD-JAPAN",    "lang": "EN", "type": "youtube", "id": "IimtbuqYIE8" },
+  { "name": "TOKYO MX 報道局",     "lang": "JP", "type": "youtube", "id": "CS9Nv_ncHqc" },
+  { "name": "FNN 渋谷ライブカメラ", "lang": "JP", "type": "youtube", "id": "dfVK7ld38Ys" },
+  { "name": "Japan Now ライブカメラ", "lang": "JP", "type": "youtube", "id": "jLm26eRhrWg" },
+  { "name": "軽井沢 鳥とリス",      "lang": "JP", "type": "youtube", "id": "HXp5x6llMo4" },
+  { "name": "有明ライブカメラ",     "lang": "JP", "type": "youtube", "id": "q8CKL80CHsk" }
 ]
