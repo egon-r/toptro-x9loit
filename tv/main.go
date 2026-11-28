@@ -7,6 +7,7 @@
 //	GET  /                tv/web (channel page, hls.js)
 //	GET  /api/channels    tv/channels.json
 //	POST /api/player      {"id": "<youtube video id>"} -> {"url": "<hls master>"}
+//	GET  /api/alive       page heartbeat, drives autostart.go
 //
 // The page cannot ask YouTube for a live stream address itself: YouTube's
 // player API answers 403 to any request carrying a foreign Origin header, and
@@ -20,6 +21,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"embed"
@@ -67,8 +69,15 @@ func init() {
 	playerReq.ContentCheck, playerReq.RacyCheck = true, true
 }
 
+// YouTube talks to this network over IPv4 only: its IPv6 range here gets
+// flagged ("Sign in to confirm you're not a bot") while IPv4 does not.
+var dialer = &net.Dialer{Timeout: 10 * time.Second}
+
 var client = &http.Client{Timeout: 20 * time.Second, Transport: &http.Transport{
 	TLSClientConfig: caTLSConfig(),
+	DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
+		return dialer.DialContext(ctx, "tcp4", addr)
+	},
 }}
 
 func caTLSConfig() *tls.Config {
@@ -145,6 +154,7 @@ func player(w http.ResponseWriter, r *http.Request) {
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8090", "listen address")
+	autostartFlag := flag.Bool("autostart", true, "launch the channel page at boot and on wake (see autostart.go)")
 	flag.Parse()
 	web, _ := fs.Sub(files, "web")
 	mux := http.NewServeMux()
@@ -153,10 +163,16 @@ func main() {
 		http.ServeFileFS(w, r, files, "channels.json")
 	})
 	mux.HandleFunc("POST /api/player", player)
+	if *autostartFlag {
+		mux.HandleFunc("GET /api/alive", aliveHandler)
+	}
 	ln, err := net.Listen("tcp", *addr)
 	if err != nil {
 		log.Fatal(err)
 	}
 	log.Printf("x9tv on http://%s/", ln.Addr())
+	if *autostartFlag {
+		go autostart()
+	}
 	log.Fatal(http.Serve(ln, mux))
 }

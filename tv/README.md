@@ -22,6 +22,17 @@ tools/build-x9tv.sh && tools/install-x9tv.sh     # build for ARMv7, install, sta
 The channel banner fades after a few seconds. The last channel is restored on
 start, and a dropped stream re-tunes by itself.
 
+## Autostart
+
+The service launches the channel page itself: at boot (whenever the projector
+is actually switched on with POWER) and every time it wakes from standby, so
+switching the projector on lands on TV. It keeps asking the firmware until the
+page confirms it is showing (`autostart.go`); the firmware ignores the request
+for some seconds after a wake. Pressing Home leaves the TV and nothing brings
+it back until the next wake — there is no home-screen icon, because the stock
+home screen's app list is on the read-only system partition. `-autostart=false`
+disables it for development.
+
 ## Channels
 
 `channels.json`, one entry per channel:
@@ -47,6 +58,9 @@ id for months; a stream that has ended shows YouTube's reason on screen).
 - The stock browser plays H.264 only through hls.js/Media Source, not from a
   plain `<video src>`, and refuses to leave its own address — which is why the
   channel page talks to `127.0.0.1` and not to YouTube's website.
+- YouTube is reached over IPv4 only. On this network YouTube flags the IPv6
+  range with "Sign in to confirm you're not a bot" (every client, yt-dlp
+  included) while IPv4 answers normally.
 
 ## Setup on a projector
 

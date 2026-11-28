@@ -82,6 +82,9 @@ function play(url,my){
   vid.style.display='block';
 }
 
+// Tell the service this page is showing (it launches us until we do).
+setInterval(function(){var x=new XMLHttpRequest();x.open('GET','/api/alive',true);x.send();},5000);
+
 vid.addEventListener('playing',function(){shade.style.display='none';setStatus('');showBanner(4);});
 vid.addEventListener('error',function(){if(current&&hls){setStatus('再生エラー、再接続中…');}});
 
